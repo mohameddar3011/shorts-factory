@@ -35,12 +35,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      skip: ${{ steps.cap.outputs.skip }}
+      skip: ${{ steps.key.outputs.skip == 'true' && 'true' || steps.cap.outputs.skip }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Scheduled runs wait quietly (instead of failing) until the Anthropic key is added.
+      - name: Wait for the Anthropic key
+        id: key
+        if: github.event_name == 'schedule'
+        env:
+          HAS_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_ANTHROPIC" != "true" ]; then
+            echo "::notice::Skipped: add the ANTHROPIC_API_KEY repository secret to start publishing."
+            echo "Skipped: add the \`ANTHROPIC_API_KEY\` repository secret to start publishing." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Check daily upload cap
         id: cap
+        if: steps.key.outputs.skip != 'true'
         run: python3 scripts/daily_cap.py
         env:
           MAX_UPLOADS_PER_DAY: ${{ vars.MAX_UPLOADS_PER_DAY || '6' }}
