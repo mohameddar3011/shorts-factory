@@ -1,0 +1,138 @@
+{
+  "candidates": [
+    {
+      "topic": "The Eiffel Tower grows in summer",
+      "hook": "The Eiffel Tower is taller in summer than it is in winter.",
+      "hook_score": 8,
+      "rationale": "Concrete landmark, counter-intuitive claim, understood instantly."
+    }
+  ],
+  "topic": "The Eiffel Tower grows in summer",
+  "title": "The Eiffel Tower Is Taller in Summer",
+  "description": "Iron expands when it heats up, so the Eiffel Tower physically grows on hot days and leans away from the sun. And it was never meant to last this long.",
+  "tags": [
+    "eiffel tower",
+    "physics",
+    "thermal expansion",
+    "paris",
+    "history",
+    "science facts",
+    "engineering",
+    "did you know"
+  ],
+  "hook": "The Eiffel Tower is taller in summer than it is in winter.",
+  "hook_score": 8,
+  "scenes": [
+    {
+      "beat": "hook",
+      "narration": "The Eiffel Tower is taller in summer than it is in winter.",
+      "visual_type": "remotion_typography",
+      "on_screen_text": "The Eiffel Tower GROWS",
+      "emphasis_word": "GROWS",
+      "pexels_query": "",
+      "stat": {
+        "value": 0,
+        "prefix": "",
+        "suffix": "",
+        "label": "",
+        "decimals": 0,
+        "bars": []
+      },
+      "est_seconds": 3
+    },
+    {
+      "beat": "setup",
+      "narration": "The tower is built from roughly seven thousand three hundred tonnes of wrought iron, held together by about two and a half million rivets. And iron has one simple habit: it expands when it heats up.",
+      "visual_type": "pexels_stock",
+      "on_screen_text": "7,300 tonnes of iron",
+      "emphasis_word": "iron",
+      "pexels_query": "eiffel tower",
+      "stat": {
+        "value": 0,
+        "prefix": "",
+        "suffix": "",
+        "label": "",
+        "decimals": 0,
+        "bars": []
+      },
+      "est_seconds": 6
+    },
+    {
+      "beat": "reveal",
+      "narration": "On a hot summer day, all that metal can stretch the tower by up to fifteen centimeters. That's about the length of a dollar bill, added to a structure three hundred and thirty meters tall.",
+      "visual_type": "remotion_chart",
+      "on_screen_text": "Summer growth",
+      "emphasis_word": "growth",
+      "pexels_query": "",
+      "stat": {
+        "value": 15,
+        "prefix": "+",
+        "suffix": " cm",
+        "label": "taller on a hot day",
+        "decimals": 0,
+        "bars": []
+      },
+      "est_seconds": 8
+    },
+    {
+      "beat": "escalation",
+      "narration": "And because the sun warms one side before the others, that side expands first, so the top gently leans away from the sun, tracing a slow curve through the day.",
+      "visual_type": "pexels_stock",
+      "on_screen_text": "It leans away from the sun",
+      "emphasis_word": "sun",
+      "pexels_query": "sun metal",
+      "stat": {
+        "value": 0,
+        "prefix": "",
+        "suffix": "",
+        "label": "",
+        "decimals": 0,
+        "bars": []
+      },
+      "est_seconds": 8
+    },
+    {
+      "beat": "twist",
+      "narration": "Here's the twist. It was only supposed to stand for twenty years before being taken down. It's now more than a hundred and thirty years old.",
+      "visual_type": "remotion_chart",
+      "on_screen_text": "Built to be temporary",
+      "emphasis_word": "temporary",
+      "pexels_query": "",
+      "stat": {
+        "value": 20,
+        "prefix": "",
+        "suffix": " yrs",
+        "label": "planned lifespan",
+        "decimals": 0,
+        "bars": [
+          {
+            "label": "Planned",
+            "value": 20
+          },
+          {
+            "label": "Standing so far",
+            "value": 137
+          }
+        ]
+      },
+      "est_seconds": 8
+    },
+    {
+      "beat": "payoff",
+      "narration": "It was saved because it turned out to be the perfect giant radio antenna. So the most famous tower on Earth survived thanks to science, and it still breathes with the seasons.",
+      "visual_type": "remotion_typography",
+      "on_screen_text": "Saved by SCIENCE",
+      "emphasis_word": "SCIENCE",
+      "pexels_query": "",
+      "stat": {
+        "value": 0,
+        "prefix": "",
+        "suffix": "",
+        "label": "",
+        "decimals": 0,
+        "bars": []
+      },
+      "est_seconds": 10
+    }
+  ]
+}

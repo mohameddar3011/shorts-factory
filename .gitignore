@@ -1,0 +1,21 @@
+# secrets
+.env
+client_secret*.json
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# node / remotion
+remotion/node_modules/
+remotion/out/
+
+# per-run working files and renders (regenerated every run)
+build/
+output/
+
+# temporary reference checkouts
+_reference/
+
+.DS_Store

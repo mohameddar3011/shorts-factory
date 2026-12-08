@@ -1,0 +1,24 @@
+{
+  "name": "shorts-factory-remotion",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remotion compositions for the automated YouTube Shorts factory (1080x1920, 30 fps).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test:still": "remotion still src/index.ts Short out/test-frame.png --frame=75",
+    "test:clip": "remotion render src/index.ts Short out/test-clip.mp4 --frames=0-179",
+    "render": "remotion render src/index.ts Short"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  }
+}

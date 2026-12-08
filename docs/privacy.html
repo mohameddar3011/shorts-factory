@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy – Shorts Factory</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1a1a1a; --muted: #555; --bg: #fafafa; --link: #0b57d0; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #eaeaea; --muted: #a8a8a8; --bg: #141414; --link: #8ab4f8; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  .muted { color: var(--muted); }
+  a { color: var(--link); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="muted">Shorts Factory · Effective December 8, 2026</p>
+
+  <p>Shorts Factory is a personal tool that makes short videos and uploads them to its owner's own YouTube channel. This policy explains what it does with Google account data.</p>
+
+  <h2>Who uses it</h2>
+  <p>Only the channel owner connects a Google account to Shorts Factory. It does not offer sign-in to the public and does not collect data about anyone else.</p>
+
+  <h2>What it accesses</h2>
+  <p>With the channel owner's permission, Shorts Factory uses the YouTube Data API with two permissions:</p>
+  <ul>
+    <li><strong>Upload videos</strong> (<code>youtube.upload</code>): to publish the videos it makes to the connected channel.</li>
+    <li><strong>View your YouTube account</strong> (<code>youtube.readonly</code>): to show the channel's name once, so the owner can confirm the right channel is connected.</li>
+  </ul>
+  <p>It does not read, edit or delete existing videos, comments, subscribers, playlists or any other account data.</p>
+
+  <h2>What it stores</h2>
+  <ul>
+    <li>A Google OAuth refresh token, which the owner stores as an encrypted GitHub Actions secret in their own repository. It is used only to upload videos.</li>
+    <li>A log of the videos it has published (title, topic, YouTube video ID and link), kept in the project's repository so topics are not repeated.</li>
+  </ul>
+
+  <h2>Sharing</h2>
+  <p>Shorts Factory does not sell, share or transfer Google user data to anyone, and does not use it for advertising or to train AI models. The services it uses to make videos (a language model for scripts, a text-to-speech service for narration, and Pexels for stock footage) receive only the video's script text and search terms, never Google account data.</p>
+  <p>Shorts Factory's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+  <h2>Removing access</h2>
+  <p>The owner can disconnect Shorts Factory at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> and by deleting the stored secret from the repository. After that, it can no longer upload anything.</p>
+
+  <h2>Changes and contact</h2>
+  <p>Changes to this policy are published on this page. Questions can be raised as an issue on the <a href="https://github.com/mohameddar3011/shorts-factory/issues">project's GitHub page</a>.</p>
+
+  <footer><a href="./">Shorts Factory home</a></footer>
+</main>
+</body>
+</html>

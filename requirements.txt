@@ -1,0 +1,8 @@
+anthropic>=2.0,<3
+edge-tts>=7.0,<8
+requests>=2.31
+google-api-python-client>=2.150
+google-auth>=2.30
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2
+imageio-ffmpeg>=0.5

@@ -1,0 +1,180 @@
+name: Daily Shorts
+
+on:
+  schedule:
+    # 10 runs a day (UTC hours, ~2.4 h apart). Scheduled runs only start once the repository
+    # variable AUTO_PUBLISH is "true" (README step 7); until then use the Run button.
+    # Runs beyond MAX_UPLOADS_PER_DAY (default 6 = YouTube's default API quota) are skipped.
+    - cron: "17 0,2,5,7,10,12,14,17,19,22 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: render the video and attach it as an artifact, do NOT publish"
+        type: boolean
+        default: true
+      niche:
+        description: "Optional: override NICHE_TOPIC for this run"
+        type: string
+        default: ""
+
+permissions:
+  contents: write # push data/history.json back to main
+
+concurrency:
+  group: daily-shorts
+  cancel-in-progress: false
+
+env:
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+
+jobs:
+  # Cheap pre-check (no dependencies): skip the run once today's upload cap is reached, before
+  # any Claude credits or render minutes are spent.
+  gate:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.cap.outputs.skip }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check daily upload cap
+        id: cap
+        run: python3 scripts/daily_cap.py
+        env:
+          MAX_UPLOADS_PER_DAY: ${{ vars.MAX_UPLOADS_PER_DAY || '6' }}
+
+  short:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NICHE_TOPIC: ${{ inputs.niche || vars.NICHE_TOPIC || 'Mind-blowing tech, science, and history facts' }}
+      ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }}
+      TTS_VOICE: ${{ vars.TTS_VOICE || 'en-US-AndrewNeural' }}
+      YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache Remotion node_modules + headless browser
+        id: node-cache
+        uses: actions/cache@v4
+        with:
+          path: remotion/node_modules
+          key: remotion-${{ runner.os }}-node22-${{ hashFiles('remotion/package-lock.json') }}
+
+      - name: Install dependencies
+        # FFmpeg comes from the imageio-ffmpeg wheel (cached with pip); Remotion bundles its own.
+        run: |
+          pip install -r requirements.txt
+          if [ "${{ steps.node-cache.outputs.cache-hit }}" != "true" ]; then
+            (cd remotion && npm ci --no-audit --no-fund)
+          fi
+          (cd remotion && npx remotion browser ensure)
+
+      - name: Check secrets
+        env:
+          HAS_YT_ID: ${{ secrets.YOUTUBE_CLIENT_ID != '' }}
+          HAS_YT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET != '' }}
+          HAS_YT_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN != '' }}
+        run: |
+          missing=""
+          [ -n "$ANTHROPIC_API_KEY" ] || missing="$missing ANTHROPIC_API_KEY"
+          [ -n "$PEXELS_API_KEY" ] || missing="$missing PEXELS_API_KEY"
+          if [ "$DRY_RUN" != "true" ]; then
+            [ "$HAS_YT_ID" = "true" ] || missing="$missing YOUTUBE_CLIENT_ID"
+            [ "$HAS_YT_SECRET" = "true" ] || missing="$missing YOUTUBE_CLIENT_SECRET"
+            [ "$HAS_YT_TOKEN" = "true" ] || missing="$missing YOUTUBE_REFRESH_TOKEN"
+          fi
+          if [ -n "$missing" ]; then
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "::warning::Missing secrets:$missing - the dry run continues with offline fallbacks."
+            else
+              echo "::error::Missing repository secrets:$missing"; exit 1
+            fi
+          fi
+          echo "DRY_RUN=$DRY_RUN  model=$ANTHROPIC_MODEL  niche=$NICHE_TOPIC"
+
+      - name: 1. Generate script (Claude)
+        run: python scripts/generate_script.py
+
+      - name: 2. Generate voiceover + word timestamps (edge-tts)
+        run: python scripts/generate_tts.py
+
+      - name: 3. Fetch stock clips (Pexels)
+        run: python scripts/fetch_stock.py
+
+      - name: 4. Render video (Remotion + FFmpeg)
+        run: python scripts/render_video.py
+        env:
+          REMOTION_CONCURRENCY: "100%"
+
+      - name: Upload video artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_number }}${{ env.DRY_RUN == 'true' && '-dry-run' || '' }}
+          path: |
+            output/short.mp4
+            build/script.json
+            build/timeline.json
+            build/captions.vtt
+            build/stock.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 5. Upload to YouTube
+        if: env.DRY_RUN != 'true'
+        run: python scripts/upload_youtube.py
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+
+      - name: 6. Commit history
+        if: env.DRY_RUN != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          if git diff --cached --quiet; then
+            echo "history unchanged"; exit 0
+          fi
+          git commit -m "chore(history): log published Short [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::error::could not push data/history.json"; exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Shorts factory run"
+            echo "- dry run: \`$DRY_RUN\`"
+            if [ -f build/script.json ]; then
+              python -c "import json;d=json.load(open('build/script.json'));print(f\"- title: **{d['title']}**\n- hook ({d.get('hook_score')}/10): {d['hook']}\")"
+            fi
+            if [ -f output/short.mp4 ]; then
+              echo "- video: \`output/short.mp4\` ($(du -h output/short.mp4 | cut -f1)) - download it from the run's Artifacts"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
