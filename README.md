@@ -54,8 +54,9 @@ workflow            commits data/history.json back to main as github-actions[bot
 
 ## Setup
 
-You need five repository secrets: an Anthropic API key, a Pexels API key, and three YouTube
-OAuth values. Setup takes about 20 minutes.
+You need four repository secrets: an Anthropic API key and three YouTube OAuth values. A
+Pexels API key is optional: without one, the beats that would show stock footage use kinetic
+typography instead. Setup takes about 20 minutes.
 
 ### 1. Put this code in a GitHub repository
 
@@ -78,7 +79,11 @@ git remote add origin https://github.com/<you>/<repo>.git && git push -u origin 
 The default model is `claude-sonnet-5-5`. (`claude-sonnet-4-5` was retired on 2026-11-30.) To
 use a different model, set the repository variable `ANTHROPIC_MODEL`.
 
-### 3. `PEXELS_API_KEY`
+### 3. `PEXELS_API_KEY` (optional)
+
+> As of December 2026 Pexels has paused new API keys ("New API key issuance is currently
+> paused"). Skip this step if you can't get one: the factory still runs and publishes, with
+> kinetic typography in place of stock footage. Add the secret later and footage comes back.
 
 1. Create a free account at <https://www.pexels.com/join/>.
 2. Open <https://www.pexels.com/api/new/>, fill in the short form ("personal YouTube Shorts automation" is fine) and submit it.
@@ -129,7 +134,7 @@ tab, use **New repository secret** to add each of these five:
 | Name | Value |
 |---|---|
 | `ANTHROPIC_API_KEY` | `sk-ant-...` from step 2 |
-| `PEXELS_API_KEY` | the key from step 3 |
+| `PEXELS_API_KEY` | the key from step 3 (optional) |
 | `YOUTUBE_CLIENT_ID` | printed by `get_youtube_token.py` |
 | `YOUTUBE_CLIENT_SECRET` | printed by `get_youtube_token.py` |
 | `YOUTUBE_REFRESH_TOKEN` | printed by `get_youtube_token.py` |

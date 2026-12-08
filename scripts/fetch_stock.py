@@ -121,8 +121,11 @@ def main(argv: list[str] | None = None) -> int:
     c.CLIPS_DIR.mkdir(parents=True, exist_ok=True)
 
     api_key = c.env("PEXELS_API_KEY")
-    if not api_key and not c.is_dry_run():
-        c.fail(STEP, "PEXELS_API_KEY is not set")
+    # No key: a dry run previews generated placeholder clips; a real run makes every
+    # stock beat kinetic typography so the video can still be published without footage.
+    use_placeholders = not api_key and c.is_dry_run()
+    if not api_key and not use_placeholders:
+        c.log(STEP, "PEXELS_API_KEY is not set -> stock beats become kinetic typography (no footage)")
 
     session = None
     if api_key:
@@ -142,9 +145,13 @@ def main(argv: list[str] | None = None) -> int:
         entry: dict[str, Any] = {"scene": idx, "query": scene.get("pexels_query", ""), "seconds": seconds}
 
         if not session:
-            c.log(STEP, f"scene {idx + 1}: DRY RUN without PEXELS_API_KEY -> generated placeholder clip")
-            placeholder_clip(dest, seconds, idx)
-            entry.update({"clip": f"clips/{dest.name}", "placeholder": True})
+            if use_placeholders:
+                c.log(STEP, f"scene {idx + 1}: DRY RUN without PEXELS_API_KEY -> generated placeholder clip")
+                placeholder_clip(dest, seconds, idx)
+                entry.update({"clip": f"clips/{dest.name}", "placeholder": True})
+            else:
+                scene["visual_type"] = "remotion_typography"
+                entry["downgraded"] = True
             results.append(entry)
             continue
 

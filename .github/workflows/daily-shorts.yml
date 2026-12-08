@@ -98,7 +98,7 @@ jobs:
         run: |
           missing=""
           [ -n "$ANTHROPIC_API_KEY" ] || missing="$missing ANTHROPIC_API_KEY"
-          [ -n "$PEXELS_API_KEY" ] || missing="$missing PEXELS_API_KEY"
+          [ -n "$PEXELS_API_KEY" ] || echo "::warning::PEXELS_API_KEY is not set - stock-footage beats become kinetic typography."
           if [ "$DRY_RUN" != "true" ]; then
             [ "$HAS_YT_ID" = "true" ] || missing="$missing YOUTUBE_CLIENT_ID"
             [ "$HAS_YT_SECRET" = "true" ] || missing="$missing YOUTUBE_CLIENT_SECRET"
