@@ -10,16 +10,33 @@ Run it on your own computer (it opens a browser for Google sign-in):
 Sign in with the Google account that owns the channel (pick the Brand Account if your channel
 uses one). The script prints the three values to paste into GitHub -> Settings -> Secrets.
 Nothing is written to disk.
+
+With the GitHub CLI signed in, add --github-repo OWNER/NAME to store the three values as
+Actions secrets directly instead of printing them. --no-browser prints the sign-in link
+instead of opening your default browser.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"]
+
+
+def save_to_github(repo: str, values: dict[str, str]) -> bool:
+    """Store each value as a GitHub Actions secret via `gh`, passing it on stdin (never printed)."""
+    for name, value in values.items():
+        result = subprocess.run(["gh", "secret", "set", name, "--repo", repo],
+                                input=value, text=True, capture_output=True)
+        if result.returncode != 0:
+            print(f"Could not save {name} to {repo}: {result.stderr.strip() or result.stdout.strip()}")
+            return False
+        print(f"Saved {name} to {repo}")
+    return True
 
 
 def main() -> int:
@@ -28,6 +45,9 @@ def main() -> int:
     parser.add_argument("--client-id", default=os.environ.get("YOUTUBE_CLIENT_ID"))
     parser.add_argument("--client-secret", default=os.environ.get("YOUTUBE_CLIENT_SECRET"))
     parser.add_argument("--port", type=int, default=0, help="local redirect port (0 = random free port)")
+    parser.add_argument("--no-browser", action="store_true", help="print the sign-in link instead of opening a browser")
+    parser.add_argument("--github-repo", metavar="OWNER/NAME",
+                        help="save the three values as GitHub Actions secrets with the gh CLI instead of printing them")
     args = parser.parse_args()
 
     try:
@@ -62,9 +82,11 @@ def main() -> int:
     # access_type=offline + prompt=consent guarantees Google returns a refresh token.
     creds = flow.run_local_server(
         port=args.port,
+        open_browser=not args.no_browser,
         access_type="offline",
         prompt="consent",
-        authorization_prompt_message="\nOpening your browser for Google sign-in. If it does not open, visit:\n{url}\n",
+        authorization_prompt_message=("\nOpen this link to sign in:\n{url}\n" if args.no_browser else
+                                      "\nOpening your browser for Google sign-in. If it does not open, visit:\n{url}\n"),
         success_message="Done - you can close this tab and return to the terminal.",
     )
     if not creds.refresh_token:
@@ -87,6 +109,12 @@ def main() -> int:
         print(f"Authorised for YouTube channel: {channel}")
     else:
         print("Authorised, but no YouTube channel was found for this account - create one first.")
+    if args.github_repo:
+        values = {"YOUTUBE_CLIENT_ID": client_id, "YOUTUBE_CLIENT_SECRET": client_secret,
+                  "YOUTUBE_REFRESH_TOKEN": creds.refresh_token}
+        ok = save_to_github(args.github_repo, values)
+        print("=" * 70)
+        return 0 if ok else 1
     print("Add these three repository secrets (GitHub -> Settings -> Secrets and variables -> Actions):\n")
     print(f"YOUTUBE_CLIENT_ID      = {client_id}")
     print(f"YOUTUBE_CLIENT_SECRET  = {client_secret}")

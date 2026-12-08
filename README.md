@@ -111,6 +111,8 @@ channel doesn't exist yet, create it at <https://www.youtube.com/create_channel>
 
    Sign in with the account that owns the channel. If the channel belongs to a Brand Account, pick the Brand Account. The script confirms the channel name and prints the three values: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`.
 
+   If the GitHub CLI (`gh`) is signed in, add `--github-repo YOUR_USER/YOUR_REPO` and the script saves the three values as repository secrets itself instead of printing them, so you can skip them in step 6.
+
 > ⚠️ **Public uploads require a YouTube API audit.** YouTube locks videos uploaded through
 > the API to **private** until the Cloud project passes Google's free compliance audit. This
 > applies to every project created after July 2020. The pipeline still uploads and logs every
