@@ -19,3 +19,6 @@ output/
 _reference/
 
 .DS_Store
+
+# YouTube API audit evidence (local only)
+audit-pack/
